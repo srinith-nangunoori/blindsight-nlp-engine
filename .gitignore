@@ -1,0 +1,11 @@
+# Python
+backend/venv/
+__pycache__/
+*.txt
+
+# Node
+frontend/node_modules/
+.env
+
+# Mac system files
+.DS_Store
