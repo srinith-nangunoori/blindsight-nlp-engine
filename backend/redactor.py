@@ -3,25 +3,30 @@ import spacy
 print("Initializing AI Redaction Engine...")
 nlp = spacy.load("en_core_web_sm")
 
-# Define exactly what categories we consider "Top Secret"
 SENSITIVE_LABELS = ["PERSON", "ORG", "GPE", "MONEY", "LOC"]
 
-def redact_document(raw_text: str) -> str:
+def process_document(raw_text: str) -> dict:
     """
-    Takes in raw text, uses AI to find sensitive entities, 
-    and replaces them with [REDACTED].
+    Reads text, redacts sensitive info, and returns the safe text 
+    PLUS a list of exactly what was removed.
     """
-    # 1. Let the AI read the text
     doc = nlp(raw_text)
-    
-    # 2. Create a copy of the text that we will aggressively modify
     censored_text = raw_text
     
-    # 3. Loop through every entity the AI found
+    # We will keep a log of everything we destroy to show the user
+    destroyed_entities = []
+    
     for ent in doc.ents:
-        # If the AI says this entity is in our Top Secret list...
         if ent.label_ in SENSITIVE_LABELS:
-            # Replace the actual word with a redacted block in our text copy
+            # Replace in text
             censored_text = censored_text.replace(ent.text, "[REDACTED]")
             
-    return censored_text
+            # Add to our log (only if we haven't logged it already)
+            entity_log = {"text": ent.text, "label": ent.label_}
+            if entity_log not in destroyed_entities:
+                destroyed_entities.append(entity_log)
+            
+    return {
+        "redacted_text": censored_text,
+        "entities_found": destroyed_entities
+    }
